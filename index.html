@@ -2,16 +2,38 @@
 <html lang="it">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YHK BLE Test</title>
+<title>YHK Mini Printer · v0.2</title>
 <style>
-:root{color-scheme:light dark;font:16px system-ui}body{max-width:680px;margin:0 auto;padding:20px;line-height:1.45}h1{margin-bottom:4px}p{margin-top:5px}fieldset{border:1px solid #8886;border-radius:12px;padding:14px;margin:16px 0}button,input,select{font:inherit;padding:9px;margin:4px 0;border-radius:8px}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}label{display:block;margin:6px 0}canvas{width:100%;max-width:384px;height:auto;background:white;border:1px solid #8886;display:block;margin:12px auto;image-rendering:pixelated}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;background:#8881;padding:12px;border-radius:8px;font-size:12px}.muted{opacity:.8;font-size:14px}button.primary{background:#1665c0;color:white;border:1px solid #1665c0}a{color:inherit}
+:root{color-scheme:light dark;font:16px system-ui;--bg:#f7f5f8;--card:#fff;--ink:#25232a;--muted:#66616d;--line:#ded9e2;--accent:#7345a1;--soft:#eee7f6}
+@media(prefers-color-scheme:dark){:root{--bg:#19171d;--card:#25222a;--ink:#f6effa;--muted:#c0b9c9;--line:#48424f;--accent:#b891dc;--soft:#42334f}}
+*{box-sizing:border-box}body{max-width:980px;margin:auto;padding:16px;background:var(--bg);color:var(--ink);line-height:1.45}h1{font-size:1.6rem;margin:0}h2{font-size:1rem;margin:0 0 12px}p{margin:5px 0 12px}header{margin-bottom:14px}.muted{color:var(--muted);font-size:.84rem}fieldset,.card,details{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 12px}fieldset{margin-top:8px}legend{font-weight:650}button,input,select,textarea{font:inherit;color:inherit}button{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}button:disabled{opacity:.5;cursor:default}button.primary{background:var(--accent);color:white;border-color:transparent;font-weight:650}@media(prefers-color-scheme:dark){button.primary{color:#211729}}button[aria-pressed=true]{background:var(--accent);color:var(--card)}label{display:block;margin:10px 0}select,input[type=number],textarea{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;width:100%}input[type=range]{width:100%;accent-color:var(--accent)}input[type=file]{max-width:100%}textarea{min-height:145px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1}.paper{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;max-height:65vh;overflow:auto}canvas{width:100%;max-width:384px;height:auto;background:white;display:block;margin:auto;image-rendering:pixelated;box-shadow:0 3px 12px #0002}summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;background:var(--bg);padding:12px;border-radius:8px;font-size:12px}a{color:inherit}#status{margin-top:10px}#print{flex:1}#progress{margin-top:8px;min-height:1.4em;font-size:.85rem}#message{font-size:.85rem;color:var(--muted);min-height:1.3em}[hidden]{display:none!important}@media(max-width:700px){.grid{grid-template-columns:1fr}.paper{max-height:50vh}}
 </style>
 </head><body>
-<h1>YHK BLE Test</h1><p class="muted">YHK-911C / X5 · test sperimentale del protocollo YHK-0E50</p>
-<fieldset><legend>1 · Bluetooth</legend><button id="connect" class="primary">Connetti</button> <button id="disconnect" disabled>Disconnetti</button><div id="status" role="status">Non connessa</div></fieldset>
-<fieldset><legend>2 · Stampa</legend><button id="pattern">Pattern di test</button> <label>Oppure immagine <input id="file" type="file" accept="image/*"></label><canvas id="preview" width="384" height="96"></canvas><label>Modalità BLE <select id="mode"><option value="auto">Auto (preferisci con risposta)</option><option value="response">Con risposta</option><option value="noresponse">Senza risposta</option></select></label><label>Dimensione pacchetto <select id="chunk"><option value="56">56 byte (riga completa, originale)</option><option value="20">20 byte (compatibilità MTU)</option></select></label><label>Delay tra righe (ms) <input id="delay" type="number" min="10" max="250" value="10"></label><label><input id="invert" type="checkbox"> Inverti bit (diagnostica)</label><button id="print" class="primary" disabled>Stampa preview</button> <button id="stop" disabled>Interrompi</button><div id="progress" role="status"></div></fieldset>
-<fieldset><legend>3 · Log</legend><button id="copy">Copia log</button><pre id="log" aria-live="polite"></pre></fieldset>
-<p class="muted">Implementazione web indipendente basata sul protocollo documentato da <a href="https://github.com/reneezmp/yhk-ble-printer">reneezmp/yhk-ble-printer (Renée &amp; Sunny)</a>. Licenza MIT dichiarata nel README originale. Nessun upload, nessun backend. Compatibilità YHK-911C non verificata.</p>
+<header><h1>YHK Mini Printer <small class="muted">v0.2</small></h1><p class="muted">YHK-911C / X5 · Bluetooth · 384 px</p></header>
+<fieldset><legend>Stampante</legend><div class="row"><button id="connect" class="primary">Connetti</button><button id="disconnect" disabled>Disconnetti</button></div><div id="status" role="status">Non connessa</div></fieldset>
+<main class="grid"><section class="card">
+<div class="tabs"><button id="tabImage" aria-pressed="true">Immagine</button><button id="tabText" aria-pressed="false">Testo</button></div>
+<div id="imagePanel">
+<label>Carica immagine <input id="file" type="file" accept="image/*"></label><div class="row"><button id="pattern">Pattern di test</button><button id="reset">Reset filtri</button></div>
+<label>Dithering <select id="algorithm"><option value="floyd">Floyd–Steinberg</option><option value="atkinson">Atkinson</option><option value="threshold">Threshold</option></select></label>
+<label>Dimensione <select id="scale"><option value="fit">Adatta a 384 px</option><option value="original">Originale (max 384 px)</option></select></label>
+<label>Soglia <output id="thresholdValue">128</output><input id="threshold" type="range" min="1" max="255" value="128"></label>
+<label>Luminosità <output id="brightnessValue">0</output><input id="brightness" type="range" min="-100" max="100" value="0"></label>
+<label>Contrasto <output id="contrastValue">0</output><input id="contrast" type="range" min="-100" max="100" value="0"></label>
+<label><input id="negative" type="checkbox"> Inverti bianco/nero</label>
+</div>
+<div id="textPanel" hidden>
+<label>Testo<textarea id="text" maxlength="8000" placeholder="Scrivi qualcosa…">Ciao!
+Stampa direttamente dal browser.</textarea></label>
+<div class="pair"><label>Dimensione font <select id="fontSize"><option>16</option><option selected>24</option><option>32</option><option>40</option><option>48</option></select></label><label>Allineamento <select id="align"><option value="left">Sinistra</option><option value="center">Centro</option><option value="right">Destra</option></select></label></div>
+<label><input id="bold" type="checkbox"> Grassetto</label><label><input id="spacing" type="checkbox"> Interlinea ampia</label>
+</div><div id="message" role="status"></div>
+</section>
+<section class="card"><h2>Anteprima di stampa</h2><p id="dimensions" class="muted">384 px</p><div class="paper"><canvas id="preview" width="384" height="96"></canvas></div><p></p><div class="row"><button id="print" class="primary" disabled>Stampa</button><button id="stop" disabled>Interrompi</button></div><div id="progress" role="status"></div>
+<details><summary>Impostazioni avanzate BLE</summary><label>Modalità BLE <select id="mode"><option value="auto">Auto (preferisci con risposta)</option><option value="response">Con risposta</option><option value="noresponse">Senza risposta</option></select></label><label>Dimensione pacchetto <select id="chunk"><option value="56">56 byte (riga completa, originale)</option><option value="20">20 byte (compatibilità MTU)</option></select></label><label>Delay tra righe (ms) <input id="delay" type="number" min="10" max="250" value="10"></label><label><input id="invert" type="checkbox"> Inversione polarità raster (diagnostica)</label></details>
+<details><summary>Log diagnostico</summary><div class="row"><button id="copy">Copia log</button><button id="clearLog">Pulisci log</button></div><pre id="log" aria-live="polite"></pre></details>
+</section></main>
+<p class="muted">Elaborazione locale, nessun upload. Protocollo documentato da <a href="https://github.com/reneezmp/yhk-ble-printer">reneezmp/yhk-ble-printer</a> (licenza MIT dichiarata nel README originale). Driver v0.1 verificato dall'utente sulla YHK-911C / X5.</p>
 <script>
 'use strict';
 const SERVICE='49535343-fe7d-4ae5-8fa9-9fafd205e455', WRITE='49535343-6daa-4d02-abf6-19569aca69fe', NOTIFY='49535343-1e4d-4bd9-ba61-23c647249616';
@@ -19,11 +41,75 @@ const $=id=>document.getElementById(id), cv=$('preview'), ctx=cv.getContext('2d'
 let device=null, writer=null, busy=false, cancelled=false, connecting=false;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function log(msg){$('log').textContent+=`[${new Date().toLocaleTimeString()}] ${msg}\n`;$('log').scrollTop=$('log').scrollHeight;}
-function refresh(){const connected=!!(device?.gatt?.connected&&writer);$('status').textContent=connected?`Connessa: ${device.name||'BLE'}`:'Non connessa';$('connect').disabled=connected||busy||connecting;$('disconnect').disabled=!device?.gatt?.connected||connecting;$('print').disabled=!connected||busy;$('stop').disabled=!busy;for(const id of ['pattern','file','mode','chunk','delay','invert'])$(id).disabled=busy;}
-function pattern(){cv.height=96;ctx.fillStyle='white';ctx.fillRect(0,0,384,96);ctx.fillStyle='black';ctx.font='bold 22px sans-serif';ctx.fillText('YHK BLE TEST',20,30);for(let i=0;i<8;i++){if(i%2===0)ctx.fillRect(20+i*43,40,43,20);}ctx.fillRect(20,72,344,3);ctx.fillRect(20,83,344,2);}
-pattern();
-$('pattern').onclick=pattern;
-$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const img=await createImageBitmap(f);const height=Math.max(1,Math.round(img.height*384/img.width));if(height>2000){img.close();throw Error('Immagine troppo lunga per il test (max 2000 righe).');}if(busy){img.close();return;}cv.height=height;ctx.fillStyle='white';ctx.fillRect(0,0,384,height);ctx.drawImage(img,0,0,384,height);img.close();const d=ctx.getImageData(0,0,384,height),g=new Float32Array(384*height);for(let i=0;i<g.length;i++)g[i]=d.data[i*4]*.299+d.data[i*4+1]*.587+d.data[i*4+2]*.114;for(let y=0;y<height;y++)for(let x=0;x<384;x++){const i=y*384+x,v=g[i]>=128?255:0,err=g[i]-v;d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=v;if(x<383)g[i+1]+=err*7/16;if(y<height-1){if(x>0)g[i+383]+=err*3/16;g[i+384]+=err*5/16;if(x<383)g[i+385]+=err/16;}}ctx.putImageData(d,0,0);log(`Immagine ${384}×${height}`);}catch(err){log(err.message);}};
+function refresh(){const connected=!!(device?.gatt?.connected&&writer);$('status').textContent=connected?`Connessa: ${device.name||'BLE'}`:'Non connessa';$('connect').disabled=connected||busy||connecting;$('disconnect').disabled=!device?.gatt?.connected||connecting;$('print').disabled=!connected||busy||loading||!valid;$('stop').disabled=!busy;for(const id of [...editorIds,'mode','chunk','delay','invert'])$(id).disabled=busy;}
+
+let activeTab='image',source=null,loadToken=0,loading=false,valid=true;
+const MAX_HEIGHT=2000;
+const work=document.createElement('canvas'),wc=work.getContext('2d',{willReadFrequently:true});
+const editorIds=['tabImage','tabText','pattern','file','reset','algorithm','scale','threshold','brightness','contrast','negative','text','fontSize','align','bold','spacing'];
+function blank(h){work.width=384;work.height=h;wc.fillStyle='white';wc.fillRect(0,0,384,h);}
+function sample(){blank(96);wc.fillStyle='black';wc.font='bold 22px sans-serif';wc.fillText('YHK BLE TEST',20,30);for(let i=0;i<8;i++){if(i%2===0)wc.fillRect(20+i*43,40,43,20);}wc.fillRect(20,72,344,3);wc.fillRect(20,83,344,2);}
+function textCanvas(){
+ const size=Number($('fontSize').value),lineHeight=Math.ceil(size*($('spacing').checked?1.8:1.35)),pad=16,max=384-pad*2;
+ const font=($('bold').checked?'bold ':'')+size+'px sans-serif';wc.font=font;
+ const lines=[];
+ for(const raw of $('text').value.replace(/\r/g,'').split('\n')){
+   let line='';
+   for(const word of raw.split(/(\s+)/u)){
+     if(!word)continue;
+     if(wc.measureText(line+word).width<=max){line+=word;continue;}
+     if(line.trim()){lines.push(line.trimEnd());line='';}
+     if(/^\s+$/u.test(word))continue;
+     for(const c of Array.from(word)){if(line&&wc.measureText(line+c).width>max){lines.push(line);line='';}line+=c;}
+   }
+   lines.push(line.trimEnd());
+ }
+ const h=Math.max(48,pad*2+lines.length*lineHeight);
+ if(h>MAX_HEIGHT)throw Error('Testo troppo lungo: riduci il contenuto o il font (max 2000 righe raster).');
+ blank(h);wc.font=font;wc.fillStyle='black';wc.textBaseline='top';wc.textAlign=$('align').value;
+ const x=wc.textAlign==='center'?192:wc.textAlign==='right'?384-pad:pad;
+ lines.forEach((line,i)=>wc.fillText(line,x,pad+i*lineHeight));
+}
+function imageCanvas(){
+ if(!source){sample();return;}
+ const maxWidth=$('scale').value==='original'?Math.min(384,source.width):384;
+ const ratio=Math.min(maxWidth/source.width,MAX_HEIGHT/source.height);
+ const w=Math.max(1,Math.min(384,Math.round(source.width*ratio))),h=Math.max(1,Math.min(MAX_HEIGHT,Math.round(source.height*ratio)));
+ blank(h);wc.drawImage(source,Math.floor((384-w)/2),0,w,h);
+ if(ratio<maxWidth/source.width)$('message').textContent='Immagine ridotta proporzionalmente al limite di 2000 righe.';
+}
+function monochrome(isText){
+ const h=work.height,d=wc.getImageData(0,0,384,h),g=new Float32Array(384*h);
+ const t=isText?128:Number($('threshold').value),b=isText?0:Number($('brightness').value),c=isText?0:Number($('contrast').value),neg=!isText&&$('negative').checked;
+ const mode=isText?'threshold':$('algorithm').value,cc=c*2.55,factor=(259*(cc+255))/(255*(259-cc));
+ const clamp=v=>Math.max(0,Math.min(255,v));
+ for(let i=0;i<g.length;i++){const j=i*4;g[i]=clamp(factor*(d.data[j]*.299+d.data[j+1]*.587+d.data[j+2]*.114-128)+128+b*2.55);}
+ const add=(x,y,e)=>{if(x>=0&&x<384&&y<h)g[y*384+x]+=e;};
+ for(let y=0;y<h;y++)for(let x=0;x<384;x++){
+   const i=y*384+x,v=g[i]>=t?255:0,e=g[i]-v;
+   if(mode==='floyd'){add(x+1,y,e*7/16);add(x-1,y+1,e*3/16);add(x,y+1,e*5/16);add(x+1,y+1,e/16);}
+   if(mode==='atkinson'){add(x+1,y,e/8);add(x+2,y,e/8);add(x-1,y+1,e/8);add(x,y+1,e/8);add(x+1,y+1,e/8);add(x,y+2,e/8);}
+   d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=neg?255-v:v;
+ }
+ cv.width=384;cv.height=h;ctx.putImageData(d,0,0);$('dimensions').textContent='384 × '+h+' px';
+}
+function render(){
+ if(busy)return;
+ $('message').textContent='';
+ for(const id of ['threshold','brightness','contrast'])$(id+'Value').textContent=$(id).value;
+ try{if(activeTab==='text')textCanvas();else imageCanvas();monochrome(activeTab==='text');valid=true;}
+ catch(e){valid=false;$('message').textContent=e.message;log(e.message);}
+ refresh();
+}
+function tab(name){activeTab=name;$('imagePanel').hidden=name!=='image';$('textPanel').hidden=name!=='text';$('tabImage').setAttribute('aria-pressed',String(name==='image'));$('tabText').setAttribute('aria-pressed',String(name==='text'));render();}
+function clearImage(){loadToken++;loading=false;if(source)source.close();source=null;$('file').value='';}
+$('tabImage').onclick=()=>tab('image');$('tabText').onclick=()=>tab('text');
+$('pattern').onclick=()=>{clearImage();render();};
+$('reset').onclick=()=>{for(const [id,value] of Object.entries({algorithm:'floyd',scale:'fit',threshold:'128',brightness:'0',contrast:'0'}))$(id).value=value;$('negative').checked=false;render();};
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const token=++loadToken;loading=true;refresh();try{const img=await createImageBitmap(f);if(token!==loadToken||busy){img.close();return;}if(source)source.close();source=img;log('Immagine '+img.width+' × '+img.height);tab('image');}catch(err){if(token===loadToken){$('message').textContent=err.message;log(err.message);}}finally{if(token===loadToken){loading=false;refresh();}}};
+for(const id of ['algorithm','scale','threshold','brightness','contrast','negative','text','fontSize','align','bold','spacing'])$(id).addEventListener('input',render);
+$('clearLog').onclick=()=>{$('log').textContent='';};
+render();
 $('connect').onclick=async()=>{if(!navigator.bluetooth){log('Web Bluetooth non disponibile. Aprire in Chrome Android su HTTPS.');return;}connecting=true;refresh();try{device=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SERVICE]});device.addEventListener('gattserverdisconnected',()=>{writer=null;cancelled=true;log('Disconnessa');refresh();},{once:true});const server=await device.gatt.connect();log(`GATT connesso: ${device.name}`);const service=await server.getPrimaryService(SERVICE);log(`Service ${service.uuid}`);writer=await service.getCharacteristic(WRITE);log(`Write ${writer.uuid}; response=${writer.properties.write}; noResponse=${writer.properties.writeWithoutResponse}`);try{const n=await service.getCharacteristic(NOTIFY);n.addEventListener('characteristicvaluechanged',e=>{const d=e.target.value,a=new Uint8Array(d.buffer,d.byteOffset,d.byteLength);log('RX '+Array.from(a,b=>b.toString(16).padStart(2,'0')).join(' '));});await n.startNotifications();log('Notify attive');}catch(e){log('Notify non disponibili: '+e.message);}}catch(e){log('Connessione: '+e.message);if(device?.gatt?.connected)device.gatt.disconnect();writer=null;}finally{connecting=false;refresh();}};
 $('disconnect').onclick=()=>{cancelled=true;device?.gatt?.disconnect();writer=null;refresh();};$('stop').onclick=()=>{cancelled=true;log('Interruzione richiesta');};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('log').textContent);}catch(e){log('Clipboard: '+e.message);}};
