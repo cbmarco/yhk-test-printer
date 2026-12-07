@@ -2,14 +2,14 @@
 <html lang="it">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YHK Mini Printer · v0.2</title>
+<title>YHK Mini Printer · v0.3</title>
 <style>
 :root{color-scheme:light dark;font:16px system-ui;--bg:#f7f5f8;--card:#fff;--ink:#25232a;--muted:#66616d;--line:#ded9e2;--accent:#7345a1;--soft:#eee7f6}
 @media(prefers-color-scheme:dark){:root{--bg:#19171d;--card:#25222a;--ink:#f6effa;--muted:#c0b9c9;--line:#48424f;--accent:#b891dc;--soft:#42334f}}
 *{box-sizing:border-box}body{max-width:980px;margin:auto;padding:16px;background:var(--bg);color:var(--ink);line-height:1.45}h1{font-size:1.6rem;margin:0}h2{font-size:1rem;margin:0 0 12px}p{margin:5px 0 12px}header{margin-bottom:14px}.muted{color:var(--muted);font-size:.84rem}fieldset,.card,details{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 12px}fieldset{margin-top:8px}legend{font-weight:650}button,input,select,textarea{font:inherit;color:inherit}button{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}button:disabled{opacity:.5;cursor:default}button.primary{background:var(--accent);color:white;border-color:transparent;font-weight:650}@media(prefers-color-scheme:dark){button.primary{color:#211729}}button[aria-pressed=true]{background:var(--accent);color:var(--card)}label{display:block;margin:10px 0}select,input[type=number],textarea{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;width:100%}input[type=range]{width:100%;accent-color:var(--accent)}input[type=file]{max-width:100%}textarea{min-height:145px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1}.paper{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;max-height:65vh;overflow:auto}canvas{width:100%;max-width:384px;height:auto;background:white;display:block;margin:auto;image-rendering:pixelated;box-shadow:0 3px 12px #0002}summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;background:var(--bg);padding:12px;border-radius:8px;font-size:12px}a{color:inherit}#status{margin-top:10px}#print{flex:1}#progress{margin-top:8px;min-height:1.4em;font-size:.85rem}#message{font-size:.85rem;color:var(--muted);min-height:1.3em}[hidden]{display:none!important}@media(max-width:700px){.grid{grid-template-columns:1fr}.paper{max-height:50vh}}
 </style>
 </head><body>
-<header><h1>YHK Mini Printer <small class="muted">v0.2</small></h1><p class="muted">YHK-911C / X5 · Bluetooth · 384 px</p></header>
+<header><h1>YHK Mini Printer <small class="muted">v0.3</small></h1><p class="muted">YHK-911C / X5 · Bluetooth · 384 px</p></header>
 <fieldset><legend>Stampante</legend><div class="row"><button id="connect" class="primary">Connetti</button><button id="disconnect" disabled>Disconnetti</button></div><div id="status" role="status">Non connessa</div></fieldset>
 <main class="grid"><section class="card">
 <div class="tabs"><button id="tabImage" aria-pressed="true">Immagine</button><button id="tabText" aria-pressed="false">Testo</button></div>
@@ -29,7 +29,7 @@ Stampa direttamente dal browser.</textarea></label>
 <label><input id="bold" type="checkbox"> Grassetto</label><label><input id="spacing" type="checkbox"> Interlinea ampia</label>
 </div><div id="message" role="status"></div>
 </section>
-<section class="card"><h2>Anteprima di stampa</h2><p id="dimensions" class="muted">384 px</p><div class="paper"><canvas id="preview" width="384" height="96"></canvas></div><p></p><div class="row"><button id="print" class="primary" disabled>Stampa</button><button id="stop" disabled>Interrompi</button></div><div id="progress" role="status"></div>
+<section class="card"><h2>Anteprima di stampa</h2><p id="dimensions" class="muted">384 px</p><div class="paper"><canvas id="preview" width="384" height="96"></canvas></div><p></p><label>Profilo di stampa <select id="profile"><option value="auto" selected>Auto — foto lunghe protette</option><option value="stable">Stabile — pausa e ritmo lento</option><option value="manual">Manuale — impostazioni BLE originali</option></select></label><p class="muted" id="profileHint">Auto: usa il ritmo originale sotto 256 righe; rallenta per immagini lunghe.</p><div class="row"><button id="print" class="primary" disabled>Stampa</button><button id="stop" disabled>Interrompi</button></div><div id="progress" role="status"></div>
 <details><summary>Impostazioni avanzate BLE</summary><label>Modalità BLE <select id="mode"><option value="auto">Auto (preferisci con risposta)</option><option value="response">Con risposta</option><option value="noresponse">Senza risposta</option></select></label><label>Dimensione pacchetto <select id="chunk"><option value="56">56 byte (riga completa, originale)</option><option value="20">20 byte (compatibilità MTU)</option></select></label><label>Delay tra righe (ms) <input id="delay" type="number" min="10" max="250" value="10"></label><label><input id="invert" type="checkbox"> Inversione polarità raster (diagnostica)</label></details>
 <details><summary>Log diagnostico</summary><div class="row"><button id="copy">Copia log</button><button id="clearLog">Pulisci log</button></div><pre id="log" aria-live="polite"></pre></details>
 </section></main>
@@ -41,7 +41,7 @@ const $=id=>document.getElementById(id), cv=$('preview'), ctx=cv.getContext('2d'
 let device=null, writer=null, busy=false, cancelled=false, connecting=false;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function log(msg){$('log').textContent+=`[${new Date().toLocaleTimeString()}] ${msg}\n`;$('log').scrollTop=$('log').scrollHeight;}
-function refresh(){const connected=!!(device?.gatt?.connected&&writer);$('status').textContent=connected?`Connessa: ${device.name||'BLE'}`:'Non connessa';$('connect').disabled=connected||busy||connecting;$('disconnect').disabled=!device?.gatt?.connected||connecting;$('print').disabled=!connected||busy||loading||!valid;$('stop').disabled=!busy;for(const id of [...editorIds,'mode','chunk','delay','invert'])$(id).disabled=busy;}
+function refresh(){const connected=!!(device?.gatt?.connected&&writer);$('status').textContent=connected?`Connessa: ${device.name||'BLE'}`:'Non connessa';$('connect').disabled=connected||busy||connecting;$('disconnect').disabled=!device?.gatt?.connected||connecting;$('print').disabled=!connected||busy||loading||!valid;$('stop').disabled=!busy;for(const id of [...editorIds,'mode','chunk','delay','invert','profile'])$(id).disabled=busy;}
 
 let activeTab='image',source=null,loadToken=0,loading=false,valid=true;
 const MAX_HEIGHT=2000;
@@ -113,6 +113,61 @@ render();
 $('connect').onclick=async()=>{if(!navigator.bluetooth){log('Web Bluetooth non disponibile. Aprire in Chrome Android su HTTPS.');return;}connecting=true;refresh();try{device=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SERVICE]});device.addEventListener('gattserverdisconnected',()=>{writer=null;cancelled=true;log('Disconnessa');refresh();},{once:true});const server=await device.gatt.connect();log(`GATT connesso: ${device.name}`);const service=await server.getPrimaryService(SERVICE);log(`Service ${service.uuid}`);writer=await service.getCharacteristic(WRITE);log(`Write ${writer.uuid}; response=${writer.properties.write}; noResponse=${writer.properties.writeWithoutResponse}`);try{const n=await service.getCharacteristic(NOTIFY);n.addEventListener('characteristicvaluechanged',e=>{const d=e.target.value,a=new Uint8Array(d.buffer,d.byteOffset,d.byteLength);log('RX '+Array.from(a,b=>b.toString(16).padStart(2,'0')).join(' '));});await n.startNotifications();log('Notify attive');}catch(e){log('Notify non disponibili: '+e.message);}}catch(e){log('Connessione: '+e.message);if(device?.gatt?.connected)device.gatt.disconnect();writer=null;}finally{connecting=false;refresh();}};
 $('disconnect').onclick=()=>{cancelled=true;device?.gatt?.disconnect();writer=null;refresh();};$('stop').onclick=()=>{cancelled=true;log('Interruzione richiesta');};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('log').textContent);}catch(e){log('Clipboard: '+e.message);}};
-$('print').onclick=async()=>{if(busy||!writer)return;busy=true;cancelled=false;refresh();const ch=writer;const mode=$('mode').value,chunk=Number($('chunk').value),delay=Math.max(10,Math.min(250,Number($('delay').value)||10)),invert=$('invert').checked;let response=mode==='response'||(mode==='auto'&&ch.properties.write);const send=async bytes=>{for(let i=0;i<bytes.length;i+=chunk){if(cancelled)throw Error('Interrotta');const part=bytes.slice(i,i+chunk);if(response)await ch.writeValueWithResponse(part);else await ch.writeValueWithoutResponse(part);if(i+chunk<bytes.length)await sleep(5);}};try{if(response&&!ch.properties.write)throw Error('Write con risposta non supportato');if(!response&&!ch.properties.writeWithoutResponse)throw Error('Write senza risposta non supportato');const height=cv.height,pixels=ctx.getImageData(0,0,384,height).data;log(`TX ${height} righe; chunk=${chunk}; delay=${delay}; response=${response}; invert=${invert}`);await send(Uint8Array.of(0x1b,0x40));await sleep(300);await send(Uint8Array.of(0x1d,0x49,0xf0,0x19));await sleep(300);log('Init + start inviati');for(let y=0;y<height;y++){const row=new Uint8Array(56);row.set([0x1d,0x76,0x30,0,48,0,1,0]);for(let x=0;x<384;x++){const k=(y*384+x)*4,black=(pixels[k]*.299+pixels[k+1]*.587+pixels[k+2]*.114)<128;if(black!==invert)row[8+(x>>3)]|=0x80>>(x&7);}await send(row);await sleep(delay);$('progress').textContent=`${y+1}/${height} righe`;if((y+1)%25===0||y+1===height)log(`TX ${y+1}/${height}`);}await send(Uint8Array.of(10,10,10,10));await sleep(1000);log('Invio completato (stampa fisica da verificare).');}catch(e){log('Stampa: '+e.message);}finally{busy=false;refresh();}};
+
+function pacing(profile,height,userDelay){
+ const stable=profile==='stable',protectedMode=stable||(profile==='auto'&&height>=256);
+ return {delay:Math.max(userDelay,protectedMode?(stable?45:30):10),block:protectedMode?(stable?32:64):0,pause:protectedMode?(stable?450:350):0,denseExtra:protectedMode?(stable?20:15):0};
+}
+$('profile').onchange=()=>{
+ const profile=$('profile').value;
+ $('profileHint').textContent=profile==='stable'?'Stabile: minimo 45 ms per riga, pausa di 450 ms ogni 32 righe.':profile==='manual'?'Manuale: ritmo originale v0.2; usa il delay nelle impostazioni avanzate.':'Auto: da 256 righe, minimo 30 ms per riga e pausa di 350 ms ogni 64 righe.';
+};
+$('print').onclick=async()=>{
+ if(busy||!writer||loading||!valid)return;
+ busy=true;cancelled=false;refresh();
+ const ch=writer,mode=$('mode').value,chunk=Number($('chunk').value),userDelay=Math.max(10,Math.min(250,Number($('delay').value)||10)),invert=$('invert').checked,profile=$('profile').value;
+ const response=mode==='response'||(mode==='auto'&&ch.properties.write);
+ let sent=0,height=cv.height,phase='inizializzazione',began=Date.now();
+ const pace=pacing(profile,height,userDelay);
+ const check=()=>{if(cancelled)throw Error('Interrotta');if(!device?.gatt?.connected)throw Error('Bluetooth disconnesso');};
+ const wait=async ms=>{while(ms>0){check();const part=Math.min(ms,100);await sleep(part);ms-=part;}check();};
+ const send=async bytes=>{
+   for(let i=0;i<bytes.length;i+=chunk){
+     check();const part=bytes.slice(i,i+chunk);
+     if(response)await ch.writeValueWithResponse(part);else await ch.writeValueWithoutResponse(part);
+     if(i+chunk<bytes.length)await wait(5);
+   }
+ };
+ try{
+   if(![20,56].includes(chunk))throw Error('Dimensione pacchetto non valida');
+   if(response&&!ch.properties.write)throw Error('Write con risposta non supportato');
+   if(!response&&!ch.properties.writeWithoutResponse)throw Error('Write senza risposta non supportato');
+   const pixels=ctx.getImageData(0,0,384,height).data;
+   $('progress').textContent='Inizializzazione…';
+   log('TX '+height+' righe; profile='+profile+'; chunk='+chunk+'; delay='+pace.delay+' ms; pause='+pace.pause+' ms/'+pace.block+' righe; response='+response+'; invert='+invert);
+   await send(Uint8Array.of(0x1b,0x40));await wait(300);
+   await send(Uint8Array.of(0x1d,0x49,0xf0,0x19));await wait(300);log('Init + start inviati');
+   phase='raster';
+   for(let y=0;y<height;y++){
+     const row=new Uint8Array(56);row.set([0x1d,0x76,0x30,0,48,0,1,0]);
+     let blackDots=0;
+     for(let x=0;x<384;x++){const k=(y*384+x)*4,black=(pixels[k]*.299+pixels[k+1]*.587+pixels[k+2]*.114)<128;if(black!==invert){row[8+(x>>3)]|=0x80>>(x&7);blackDots++;}}
+     await send(row);sent=y+1;
+     $('progress').textContent=sent+'/'+height+' righe inviate';
+     if(sent%32===0||sent===height)log('TX '+sent+'/'+height);
+     await wait(pace.delay+(blackDots>172?pace.denseExtra:0));
+     if(pace.block&&sent%pace.block===0&&sent<height){
+       $('progress').textContent=sent+'/'+height+' · pausa di raffreddamento';
+       await wait(pace.pause);
+     }
+   }
+   phase='avanzamento finale';await send(Uint8Array.of(10,10,10,10));await wait(1000);
+   $('progress').textContent='Invio completato: '+sent+'/'+height+' righe';
+   log('Invio completato in '+((Date.now()-began)/1000).toFixed(1)+' s; stampa fisica da verificare.');
+ }catch(e){
+   $('progress').textContent='Interrotto: '+sent+'/'+height+' righe inviate';
+   log('Stampa: '+e.message+'; fase='+phase+'; righe inviate='+sent+'/'+height+'; BLE='+!!device?.gatt?.connected);
+ }finally{busy=false;refresh();}
+};
 refresh();if(!isSecureContext)log('Contesto non sicuro: usare HTTPS (GitHub Pages).');if(!navigator.bluetooth)log('Web Bluetooth non disponibile in questo browser/contesto.');else log('Pronto. Disconnettere eventuali altre app BLE.');
 </script></body></html>
